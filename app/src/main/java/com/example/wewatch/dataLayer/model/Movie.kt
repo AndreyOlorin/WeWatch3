@@ -1,4 +1,4 @@
-package com.example.wewatch.model
+package com.example.wewatch.dataLayer.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

@@ -1,4 +1,4 @@
-package com.example.wewatch.model
+package com.example.wewatch.dataLayer.model
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass

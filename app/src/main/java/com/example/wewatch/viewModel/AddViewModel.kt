@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.wewatch.model.Movie
-import com.example.wewatch.model.MovieDB
+import com.example.wewatch.dataLayer.model.Movie
+import com.example.wewatch.dataLayer.model.MovieDB
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 

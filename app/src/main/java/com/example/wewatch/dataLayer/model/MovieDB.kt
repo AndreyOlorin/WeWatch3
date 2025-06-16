@@ -1,4 +1,4 @@
-package com.example.wewatch.model
+package com.example.wewatch.dataLayer.model
 
 import android.content.Context
 import androidx.room.Database

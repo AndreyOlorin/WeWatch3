@@ -8,7 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wewatch.R
-import com.example.wewatch.model.Movie
+import com.example.wewatch.dataLayer.model.Movie
 import com.squareup.picasso.Picasso
 
 class MainAdapter(

@@ -1,4 +1,4 @@
-package com.example.wewatch.model
+package com.example.wewatch.dataLayer.model
 
 import androidx.room.Dao
 import androidx.room.Delete
