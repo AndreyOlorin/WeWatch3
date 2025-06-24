@@ -13,6 +13,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.wewatch.R
 import com.example.wewatch.adapter.SearchAdapter
 import com.example.wewatch.viewModel.SearchViewModel
+import com.example.wewatch.viewModel.SearchViewModelFactory
+import com.example.wewatch.domain.SearchUseCase
+import com.example.wewatch.dataLayer.repository.MovieRepositoryImpl
+import com.example.wewatch.dataLayer.api.ClientAPI
+import com.example.wewatch.dataLayer.model.MovieDB
 
 class SearchActivity : AppCompatActivity() {
 
@@ -22,7 +27,13 @@ class SearchActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private var query = ""
 
-    private val searchViewModel: SearchViewModel by viewModels()
+    private val searchViewModel: SearchViewModel by viewModels {
+        val movieDb = MovieDB.getDb(application)
+        val dao = movieDb.getDao()
+        val repository = MovieRepositoryImpl(ClientAPI.create(), dao)
+        val searchUseCase = SearchUseCase(repository)
+        SearchViewModelFactory(application, searchUseCase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,8 +44,7 @@ class SearchActivity : AppCompatActivity() {
         noMoviesTextView = findViewById(R.id.no_movies_textview)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        val i = intent
-        query = i.getStringExtra(SEARCH_QUERY) ?: ""
+        query = intent.getStringExtra(SEARCH_QUERY) ?: ""
 
         adapter = SearchAdapter(this, itemListener)
         recyclerView.adapter = adapter
@@ -74,6 +84,11 @@ class SearchActivity : AppCompatActivity() {
             setResult(RESULT_OK, replyIntent)
             finish()
         }
+    }
+
+    override fun onBackPressed() {
+        setResult(RESULT_CANCELED)
+        super.onBackPressed()
     }
 
     companion object {
