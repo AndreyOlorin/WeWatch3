@@ -3,32 +3,46 @@ package com.example.wewatch.viewModel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.asLiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.wewatch.dataLayer.model.Movie
-import com.example.wewatch.dataLayer.model.MovieDB
-import kotlinx.coroutines.Dispatchers
+import com.example.wewatch.domain.AddMoviesUseCase
+import com.example.wewatch.domain.DeleteMoviesUseCase
+import com.example.wewatch.domain.GetMoviesUseCase
 import kotlinx.coroutines.launch
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel(
+    application: Application,
+    private val getMoviesUseCase: GetMoviesUseCase,
+    private val deleteMoviesUseCase: DeleteMoviesUseCase,
+    private val addMoviesUseCase: AddMoviesUseCase
+) : AndroidViewModel(application) {
 
-    private val movieDao = MovieDB.getDb(application).getDao()
-
-    val movies: LiveData<List<Movie>> = movieDao.getAll().asLiveData()
+    private val _movies = MutableLiveData<List<Movie>>()
+    val movies: LiveData<List<Movie>> = _movies
 
     private val selectedMovies = mutableSetOf<Movie>()
 
-    fun deleteMovies(moviesToDelete: List<Movie>) {
-        viewModelScope.launch(Dispatchers.IO) {
-            for (movie in moviesToDelete) {
-                movieDao.delete(movie)
-            }
+    fun loadMovies() {
+        viewModelScope.launch {
+            _movies.value = getMoviesUseCase.execute()
         }
     }
 
     fun addMovie(movie: Movie) {
-        viewModelScope.launch(Dispatchers.IO) {
-            movieDao.insert(movie)
+        viewModelScope.launch {
+            addMoviesUseCase.execute(movie)
+            loadMovies()
+        }
+    }
+
+    fun deleteMovies() {
+        if (selectedMovies.isEmpty()) {
+            return
+        }
+        viewModelScope.launch {
+            deleteMoviesUseCase.execute(selectedMovies.toList())
+            loadMovies()
         }
     }
 
@@ -42,5 +56,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getSelectedMovies(): List<Movie> {
         return selectedMovies.toList()
+    }
+
+    fun areMoviesSelected(): Boolean {
+        return selectedMovies.isNotEmpty()
     }
 }
