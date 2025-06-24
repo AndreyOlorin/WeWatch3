@@ -4,45 +4,21 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.wewatch.dataLayer.model.Movie
-import com.example.wewatch.dataLayer.model.MovieDB
-import kotlinx.coroutines.Dispatchers
+import com.example.wewatch.domain.AddMovieUseCase
 import kotlinx.coroutines.launch
 
-class AddViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val movieDao = MovieDB.getDb(application).getDao()
+class AddViewModel(
+    application: Application,
+    private val addMovieUseCase: AddMovieUseCase
+) : AndroidViewModel(application) {
 
     val title = MutableLiveData<String>()
     val releaseDate = MutableLiveData<String>()
     val moviePosterPath = MutableLiveData<String>()
 
-    val allMovies = MutableLiveData<List<Movie>>()
-
-    fun addMovie() {
-        val title = title.value
-        val releaseDate = releaseDate.value
-        val posterPath = moviePosterPath.value
-
-        if (!title.isNullOrEmpty() && !releaseDate.isNullOrEmpty()) {
-            viewModelScope.launch(Dispatchers.IO) {
-                val movie = Movie(
-                    null,
-                    title,
-                    releaseDate,
-                    posterPath.orEmpty()
-                )
-                movieDao.insert(movie)
-                loadMovies()
-            }
-        }
-    }
-
-    private fun loadMovies() {
-        viewModelScope.launch(Dispatchers.IO) {
-            movieDao.getAll().collect { movies ->
-                allMovies.postValue(movies)
-            }
+    fun addMovie(title: String, releaseDate: String, posterPath: String) {
+        viewModelScope.launch {
+            addMovieUseCase.execute(title, releaseDate, posterPath)
         }
     }
 }

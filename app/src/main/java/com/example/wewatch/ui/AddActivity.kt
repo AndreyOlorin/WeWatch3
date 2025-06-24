@@ -13,11 +13,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import com.example.wewatch.R
 import com.example.wewatch.viewModel.AddViewModel
+import com.example.wewatch.viewModel.AddViewModelFactory
 import com.squareup.picasso.Picasso
 
 class AddActivity : AppCompatActivity() {
 
-    private val addViewModel: AddViewModel by viewModels()
+    private val addViewModel: AddViewModel by viewModels {
+        AddViewModelFactory(application)
+    }
 
     private lateinit var titleEditText: EditText
     private lateinit var releaseDateEditText: EditText
@@ -48,10 +51,6 @@ class AddActivity : AppCompatActivity() {
             }
         })
 
-        addViewModel.allMovies.observe(this, Observer { movies ->
-            Toast.makeText(this, "Список фильмов обновлен", Toast.LENGTH_SHORT).show()
-        })
-
         searchBtn.setOnClickListener {
             if (titleEditText.text.isEmpty()) {
                 Toast.makeText(
@@ -79,11 +78,7 @@ class AddActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             } else {
-                addViewModel.title.value = title
-                addViewModel.releaseDate.value = releaseDate
-                addViewModel.moviePosterPath.value = posterPath
-
-                addViewModel.addMovie()
+                addViewModel.addMovie(title, releaseDate, posterPath)
                 Toast.makeText(this, "Фильм успешно добавлен", Toast.LENGTH_SHORT).show()
                 setResult(Activity.RESULT_OK)
                 finish()
@@ -94,11 +89,16 @@ class AddActivity : AppCompatActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        this@AddActivity.runOnUiThread {
-            addViewModel.title.value = data?.getStringExtra(SearchActivity.EXTRA_TITLE)
-            addViewModel.releaseDate.value = data?.getStringExtra(SearchActivity.EXTRA_RELEASE_DATE)
-            addViewModel.moviePosterPath.value = data?.getStringExtra(SearchActivity.EXTRA_POSTER_PATH)
+        if (requestCode == SEARCH_ACTIVITY_REQUEST_CODE && resultCode == RESULT_OK && data != null) {
+            addViewModel.title.value = data.getStringExtra(SearchActivity.EXTRA_TITLE)
+            addViewModel.releaseDate.value = data.getStringExtra(SearchActivity.EXTRA_RELEASE_DATE)
+            addViewModel.moviePosterPath.value = data.getStringExtra(SearchActivity.EXTRA_POSTER_PATH)
         }
+    }
+
+    override fun onBackPressed() {
+        setResult(Activity.RESULT_CANCELED)
+        super.onBackPressed()
     }
 
     companion object {
